@@ -413,6 +413,7 @@ def generate_excel(data):
     return buf
 
 @app.route("/")
+@app.route("")
 def index():
     return render_template("index.html")
 
