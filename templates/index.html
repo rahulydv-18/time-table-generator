@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Timetable Generator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh;color:#1a202c;}
+header{background:linear-gradient(135deg,#1a3a5c,#2e75b6);color:#fff;padding:18px 32px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 12px #0003;}
+header h1{font-size:22px;font-weight:700;letter-spacing:.3px;}
+header span{font-size:13px;opacity:.8;}
+.container{max-width:1100px;margin:28px auto;padding:0 20px;}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px #0001;margin-bottom:22px;overflow:hidden;}
+.card-header{background:#1f4e79;color:#fff;padding:14px 22px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.card-body{padding:22px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.field label{display:block;font-size:12px;font-weight:600;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.field input,.field select{width:100%;padding:9px 13px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;color:#2d3748;outline:none;transition:.2s;}
+.field input:focus,.field select:focus{border-color:#2e75b6;box-shadow:0 0 0 3px #2e75b620;}
+.section-title{font-size:13px;font-weight:700;color:#2e75b6;text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px;padding-bottom:6px;border-bottom:2px solid #e8f0fb;}
+.teacher-row{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:12px;position:relative;transition:.2s;}
+.teacher-row:hover{border-color:#2e75b6;box-shadow:0 2px 8px #2e75b615;}
+.teacher-row .row-num{position:absolute;top:10px;left:14px;background:#2e75b6;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.teacher-row .inner{margin-left:32px;}
+.teacher-name-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px;}
+.teacher-name-row .field{flex:1;}
+.del-btn{background:#fff0f0;border:1.5px solid #fed7d7;color:#c53030;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;transition:.2s;}
+.del-btn:hover{background:#fed7d7;}
+.subjects-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.subject-chip{display:flex;align-items:center;background:#e8f4fd;border:1px solid #bee3f8;border-radius:20px;padding:4px 10px 4px 12px;font-size:13px;color:#2c5282;gap:6px;}
+.subject-chip button{background:none;border:none;cursor:pointer;color:#718096;font-size:15px;line-height:1;padding:0;}
+.subject-chip button:hover{color:#c53030;}
+.add-subj-row{display:flex;gap:8px;}
+.add-subj-row input{flex:1;padding:7px 11px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;}
+.add-subj-row button{padding:7px 14px;background:#2e75b6;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;}
+.add-subj-row button:hover{background:#1f5a96;}
+.classes-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.cls-chip{padding:5px 11px;border-radius:20px;border:1.5px solid #e2e8f0;background:#f7fafc;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;user-select:none;color:#4a5568;}
+.cls-chip.active{background:#2e75b6;border-color:#2e75b6;color:#fff;}
+.cls-chip:hover:not(.active){background:#ebf4ff;border-color:#90cdf4;}
+.add-teacher-btn{background:#fff;border:2px dashed #2e75b6;color:#2e75b6;border-radius:10px;padding:12px;width:100%;cursor:pointer;font-size:14px;font-weight:600;transition:.2s;margin-top:4px;}
+.add-teacher-btn:hover{background:#ebf8ff;}
+.generate-btn{background:linear-gradient(135deg,#1a3a5c,#2e75b6);color:#fff;border:none;border-radius:12px;padding:15px 36px;font-size:16px;font-weight:700;cursor:pointer;width:100%;transition:.2s;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.generate-btn:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 4px 16px #2e75b640;}
+.generate-btn:active{transform:translateY(0);}
+.generate-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.toast{position:fixed;top:20px;right:20px;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:999;animation:fadeIn .3s;display:none;}
+.toast.success{background:#c6f6d5;color:#22543d;border:1px solid #9ae6b4;}
+.toast.error{background:#fed7d7;color:#742a2a;border:1px solid #feb2b2;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.info-strip{background:#ebf8ff;border:1px solid #bee3f8;border-radius:8px;padding:10px 14px;font-size:13px;color:#2b6cb0;margin-bottom:16px;}
+.spinner{width:18px;height:18px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.preview-badge{background:#e8f4fd;border:1px solid #bee3f8;border-radius:6px;padding:3px 10px;font-size:12px;color:#2c5282;font-weight:600;}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size:28px;">🏫</div>
+  <div>
+    <h1>School Timetable Generator</h1>
+    <span>Teachers, subjects aur settings configure karke Excel file download karo</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- School Settings -->
+  <div class="card">
+    <div class="card-header">⚙️ School Settings</div>
+    <div class="card-body">
+      <div class="grid2" style="margin-bottom:16px;">
+        <div class="field">
+          <label>School Ka Naam</label>
+          <input id="schoolName" value="Secret Life School" placeholder="Apne school ka naam likho">
+        </div>
+        <div class="field">
+          <label>School Start Time</label>
+          <input id="startTime" value="08:00 AM" placeholder="08:00 AM">
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label>Total Periods (per day)</label>
+          <input id="periods" type="number" value="8" min="1" max="12">
+        </div>
+        <div class="field">
+          <label>Har Period (minutes)</label>
+          <input id="periodMin" type="number" value="45" min="20" max="90">
+        </div>
+        <div class="field">
+          <label>Max Subjects per Teacher</label>
+          <input id="maxSubjects" type="number" value="5" min="1" max="10">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lunch Settings -->
+  <div class="card">
+    <div class="card-header">🍽️ Lunch Break Settings</div>
+    <div class="card-body">
+      <div class="grid2">
+        <div class="field">
+          <label>Lunch Kaunse Period Ke Baad?</label>
+          <input id="lunchAfter" type="number" value="4" min="1" max="11">
+        </div>
+        <div class="field">
+          <label>Lunch Break (minutes)</label>
+          <input id="lunchMin" type="number" value="15" min="5" max="60">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teachers -->
+  <div class="card">
+    <div class="card-header">👨‍🏫 Teachers ka Data</div>
+    <div class="card-body">
+      <div class="info-strip">
+        💡 Teacher ka naam, subjects (jo wo padha sakta hai) aur allowed classes — sab yahan set karo. Excel mein yeh sab automatically reflect hoga.
+      </div>
+      <div id="teachersList"></div>
+      <button class="add-teacher-btn" onclick="addTeacher()">+ Naya Teacher Add Karo</button>
+    </div>
+  </div>
+
+  <!-- Generate -->
+  <div class="card">
+    <div class="card-header">📥 Timetable Generate Karo</div>
+    <div class="card-body">
+      <div class="info-strip" id="previewInfo">
+        📊 Teachers fill karo upar — phir yahan generate button dabao.
+      </div>
+      <button class="generate-btn" onclick="generate()" id="genBtn">
+        <span id="genText">🏫 Excel Timetable Generate Karo</span>
+        <div class="spinner" id="genSpinner"></div>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CLASSES = ["LKG","UKG","1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th","11th","12th"];
+
+let teachers = [
+  {name:"Amarnath Sir",  subjects:["Mathematics","Science"],        classes:["9th","10th","11th","12th"]},
+  {name:"Komal Maim",    subjects:["English","Hindi"],              classes:["LKG","UKG","1st","2nd","3rd"]},
+  {name:"Pooja Maim",    subjects:["Hindi","Art & Craft"],          classes:["1st","2nd","3rd","4th","5th"]},
+  {name:"Rajan Sir",     subjects:["Science","Mathematics"],        classes:["6th","7th","8th"]},
+  {name:"Sunita Maim",   subjects:["Social Studies","History"],     classes:["4th","5th","6th","7th"]},
+  {name:"Vikram Sir",    subjects:["Physics","Mathematics"],        classes:["11th","12th"]},
+  {name:"Anita Maim",    subjects:["Chemistry","Biology"],          classes:["11th","12th"]},
+  {name:"Deepak Sir",    subjects:["Biology","Science"],            classes:["9th","10th","11th","12th"]},
+  {name:"Priya Maim",    subjects:["Computer Science","Mathematics"],classes:["8th","9th","10th","11th","12th"]},
+  {name:"Rahul Sir",     subjects:["Physical Education","Health Science"], classes:[...CLASSES]},
+  {name:"Geeta Maim",    subjects:["Art & Craft","Music"],          classes:["LKG","UKG","1st","2nd","3rd"]},
+  {name:"Suresh Sir",    subjects:["Geography","Social Studies"],   classes:["6th","7th","8th","9th","10th"]},
+  {name:"Meena Maim",    subjects:["History","Geography"],          classes:["6th","7th","8th","9th","10th"]},
+  {name:"Arvind Sir",    subjects:["Economics","Social Studies"],   classes:["11th","12th"]},
+  {name:"Neha Maim",     subjects:["Music","Art & Craft","Hindi"],  classes:["LKG","UKG","1st","2nd","3rd","4th"]},
+];
+
+function renderTeachers(){
+  const list = document.getElementById("teachersList");
+  list.innerHTML = "";
+  teachers.forEach((t,i) => {
+    const div = document.createElement("div");
+    div.className = "teacher-row";
+    div.innerHTML = `
+      <div class="row-num">${i+1}</div>
+      <div class="inner">
+        <div class="teacher-name-row">
+          <div class="field">
+            <label>Teacher Ka Naam</label>
+            <input value="${t.name}" onchange="teachers[${i}].name=this.value" placeholder="Naam likho...">
+          </div>
+          <button class="del-btn" onclick="deleteTeacher(${i})">🗑 Hatao</button>
+        </div>
+        <div style="font-size:12px;font-weight:600;color:#4a5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">📚 Subjects (Jo Padha Sakta Hai)</div>
+        <div class="subjects-row" id="subj-${i}">
+          ${t.subjects.map((s,si) => `<div class="subject-chip">${s}<button onclick="removeSubject(${i},${si})">×</button></div>`).join("")}
+        </div>
+        <div class="add-subj-row" style="margin-bottom:12px;">
+          <input id="newSubj-${i}" placeholder="Naya subject likho..." onkeydown="if(event.key==='Enter')addSubject(${i})">
+          <button onclick="addSubject(${i})">+ Add</button>
+        </div>
+        <div style="font-size:12px;font-weight:600;color:#4a5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">🏫 Allowed Classes (click karke select/deselect karo)</div>
+        <div class="classes-grid">
+          ${CLASSES.map(cls => `<div class="cls-chip ${t.classes.includes(cls)?'active':''}" onclick="toggleClass(${i},'${cls}')">${cls}</div>`).join("")}
+        </div>
+      </div>`;
+    list.appendChild(div);
+  });
+  updatePreview();
+}
+
+function addTeacher(){
+  teachers.push({name:"",subjects:[],classes:[]});
+  renderTeachers();
+  setTimeout(()=>{
+    const inputs = document.querySelectorAll(".teacher-row input");
+    if(inputs.length) inputs[inputs.length-3].focus();
+  },100);
+}
+
+function deleteTeacher(i){
+  if(!confirm(`"${teachers[i].name || 'Is teacher'}" ko delete karein?`)) return;
+  teachers.splice(i,1);
+  renderTeachers();
+}
+
+function addSubject(i){
+  const inp = document.getElementById(`newSubj-${i}`);
+  const val = inp.value.trim();
+  if(!val) return;
+  const max = parseInt(document.getElementById("maxSubjects").value)||5;
+  if(teachers[i].subjects.length >= max){
+    showToast(`Maximum ${max} subjects allowed! Settings mein badlo.`,"error"); return;
+  }
+  if(teachers[i].subjects.includes(val)){
+    showToast("Yeh subject already add hai!","error"); return;
+  }
+  teachers[i].subjects.push(val);
+  inp.value="";
+  renderTeachers();
+}
+
+function removeSubject(i,si){
+  teachers[i].subjects.splice(si,1);
+  renderTeachers();
+}
+
+function toggleClass(i,cls){
+  const idx = teachers[i].classes.indexOf(cls);
+  if(idx>=0) teachers[i].classes.splice(idx,1);
+  else teachers[i].classes.push(cls);
+  renderTeachers();
+}
+
+function updatePreview(){
+  const t = teachers.filter(x=>x.name.trim()).length;
+  const p = document.getElementById("periods").value;
+  const pm = document.getElementById("periodMin").value;
+  const la = document.getElementById("lunchAfter").value;
+  const lm = document.getElementById("lunchMin").value;
+  const sn = document.getElementById("schoolName").value||"School";
+  document.getElementById("previewInfo").innerHTML =
+    `📊 <b>${sn}</b> — <b>${t} teachers</b>, <b>${p} periods</b> × ${pm} min, Lunch after P${la} (${lm} min)`;
+}
+
+document.querySelectorAll("#schoolName,#startTime,#periods,#periodMin,#lunchAfter,#lunchMin,#maxSubjects")
+  .forEach(el=>el.addEventListener("input",updatePreview));
+
+async function generate(){
+  const btn = document.getElementById("genBtn");
+  const txt = document.getElementById("genText");
+  const spin = document.getElementById("genSpinner");
+
+  const valid = teachers.filter(t=>t.name.trim());
+  if(!valid.length){ showToast("Kam se kam ek teacher add karo!","error"); return; }
+
+  const emptyClass = valid.find(t=>t.classes.length===0);
+  if(emptyClass){ showToast(`"${emptyClass.name}" ke liye koi class select nahi ki!`,"error"); return; }
+
+  btn.disabled=true; txt.textContent="Generating..."; spin.style.display="block";
+
+  const payload = {
+    schoolName: document.getElementById("schoolName").value||"School",
+    startTime:  document.getElementById("startTime").value||"08:00 AM",
+    periods:    parseInt(document.getElementById("periods").value)||8,
+    periodMin:  parseInt(document.getElementById("periodMin").value)||45,
+    lunchAfter: parseInt(document.getElementById("lunchAfter").value)||4,
+    lunchMin:   parseInt(document.getElementById("lunchMin").value)||15,
+    maxSubjects:parseInt(document.getElementById("maxSubjects").value)||5,
+    teachers:   valid,
+  };
+
+  try{
+    const res = await fetch("/generate",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error("Server error");
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href=url; a.download=`${payload.schoolName.replace(/ /g,"_")}_Timetable.xlsx`;
+    a.click(); URL.revokeObjectURL(url);
+    showToast("✅ Timetable download ho gaya!","success");
+  } catch(e){
+    showToast("❌ Error aaya! Dobara try karo.","error");
+  } finally{
+    btn.disabled=false; txt.textContent="🏫 Excel Timetable Generate Karo"; spin.style.display="none";
+  }
+}
+
+function showToast(msg,type){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.className=`toast ${type}`; t.style.display="block";
+  setTimeout(()=>t.style.display="none",3500);
+}
+
+renderTeachers();
+</script>
+</body>
+</html>
